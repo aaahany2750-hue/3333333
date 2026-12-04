@@ -15,10 +15,17 @@
 ## المتطلبات
 Flutter 3.24+ و Dart 3.5+.
 
-## التشغيل
-أنشئ ملفات المنصة القياسية داخل المجلد أولًا، ثم شغّل:
+## تجهيز مشروع Android وتشغيله
+لأن المستودع يضم كود التطبيق الأساسي ولا يتضمن ملفات المنصة التي يولّدها Flutter تلقائيًا، أنشئ مجلد Android نظيفًا ثم انسخ إليه ملفات هذا المستودع:
+
 ```bash
-flutter create .
+flutter create --platforms=android study_quest_android
+```
+
+انسخ مجلد `lib` وملف `pubspec.yaml` من هذا المستودع إلى مجلد `study_quest_android` مع استبدال الملفات، ثم نفّذ:
+
+```bash
+cd study_quest_android
 flutter pub get
 flutter run
 ```
