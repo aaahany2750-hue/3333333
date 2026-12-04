@@ -138,7 +138,7 @@ class HomeScreen extends StatelessWidget {
               Expanded(
                 child: Text(
                   'نصيحة البطل: ابدأ بمهمة صغيرة، فالاستمرارية أقوى من الحماس المؤقت.',
-                  style: TextStyle(height: 1.5, color: Colors.white80),
+                  style: TextStyle(height: 1.5, color: Colors.white70),
                 ),
               ),
             ],
