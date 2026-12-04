@@ -1,10 +1,10 @@
-name: study_quest
-description: Arabic RPG gamified study planner built with Flutter.
-publish_to: "none"
+name: studyquest
+description: An offline-first Arabic RPG study planner built with Flutter.
+publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.5.0 <4.0.0"
+  sdk: '>=3.5.0 <4.0.0'
 
 dependencies:
   flutter:
