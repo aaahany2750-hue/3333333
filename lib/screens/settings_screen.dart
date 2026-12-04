@@ -25,7 +25,7 @@ class SettingsScreen extends StatelessWidget {
           ListTile(
             leading: const Icon(Icons.file_upload_outlined),
             title: const Text('تصدير نسخة احتياطية JSON'),
-            subtitle: const Text('عرض بياناتك في صيغة يمكن حفظها يدويًا.'),
+            subtitle: const Text('اعرض بياناتك وحدد النص لنسخه وحفظه في ملف.'),
             onTap: () => _showBackup(context, state.exportBackup()),
           ),
           const Divider(height: 1),
@@ -66,15 +66,6 @@ class SettingsScreen extends StatelessWidget {
         ),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('إغلاق')),
-          FilledButton.icon(
-            onPressed: () {
-              // The complete JSON is selectable for copying or saving by the user.
-              Navigator.pop(dialogContext);
-              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('حدد النص وانسخه إلى ملف باسم studyquest-backup.json')));
-            },
-            icon: const Icon(Icons.check),
-            label: const Text('تم'),
-          ),
         ],
       ),
     );
@@ -108,7 +99,9 @@ class SettingsScreen extends StatelessWidget {
       if (decoded is! Map<String, dynamic>) throw const FormatException();
       final success = await context.read<GameState>().importBackup(decoded);
       if (!context.mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success ? 'تم استيراد البيانات.' : 'تعذر استيراد النسخة؛ تحقق من إصدارها ومحتواها.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(success ? 'تم استيراد البيانات.' : 'تعذر استيراد النسخة؛ تحقق من إصدارها ومحتواها.')),
+      );
     } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('صيغة JSON غير صالحة.')));
     } finally {
@@ -121,7 +114,7 @@ class SettingsScreen extends StatelessWidget {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: const Text('حذف كل البيانات؟'),
-        content: const Text('سيتم حذف المواد والمهام وسجل الجلسات والخبرة والعملات والعناصر.'),
+        content: const Text('سيتم حذف المهام وسجل الجلسات والخبرة والعملات والعناصر.'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
           FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حذف نهائي')),
