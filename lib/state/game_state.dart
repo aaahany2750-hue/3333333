@@ -113,8 +113,8 @@ class GameState extends ChangeNotifier {
 
   Future<void> rewardFocusSession(int minutes) async {
     if (minutes <= 0) return;
-    xp += (minutes / 2).round().clamp(10, 100);
-    coins += (minutes / 10).round().clamp(1, 20);
+    xp += (minutes / 2).round().clamp(10, 100).toInt();
+    coins += (minutes / 10).round().clamp(1, 20).toInt();
     final key = _dateKey(DateTime.now());
     dailyMinutes[key] = (dailyMinutes[key] ?? 0) + minutes;
     _registerActiveDay();
