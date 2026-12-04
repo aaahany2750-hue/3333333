@@ -1,42 +1,49 @@
-name: Build Android APK
+name: Android APK
 
 on:
   push:
+    branches: [main, feature/studyquest-flutter-mvp]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
-  build:
+  verify-and-build:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout source
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          cache: true
 
-      - name: Generate Android platform project
-        run: flutter create --platforms=android --project-name study_quest /tmp/study_quest_android
+      - name: Flutter version
+        run: flutter --version
 
-      - name: Copy app source
-        run: |
-          cp pubspec.yaml /tmp/study_quest_android/pubspec.yaml
-          rm -rf /tmp/study_quest_android/lib
-          cp -R lib /tmp/study_quest_android/lib
-
-      - name: Resolve packages
-        working-directory: /tmp/study_quest_android
+      - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
       - name: Build release APK
-        working-directory: /tmp/study_quest_android
+        if: github.event_name != 'pull_request'
         run: flutter build apk --release
 
-      - name: Upload APK artifact
+      - name: Upload APK
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: study-quest-android-apk
-          path: /tmp/study_quest_android/build/app/outputs/flutter-apk/app-release.apk
+          name: studyquest-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+          retention-days: 14
