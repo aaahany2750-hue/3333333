@@ -1,0 +1,42 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Generate Android platform project
+        run: flutter create --platforms=android --project-name study_quest /tmp/study_quest_android
+
+      - name: Copy app source
+        run: |
+          cp pubspec.yaml /tmp/study_quest_android/pubspec.yaml
+          rm -rf /tmp/study_quest_android/lib
+          cp -R lib /tmp/study_quest_android/lib
+
+      - name: Resolve packages
+        working-directory: /tmp/study_quest_android
+        run: flutter pub get
+
+      - name: Build release APK
+        working-directory: /tmp/study_quest_android
+        run: flutter build apk --release
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: study-quest-android-apk
+          path: /tmp/study_quest_android/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
