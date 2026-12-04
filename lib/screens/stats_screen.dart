@@ -7,177 +7,80 @@ import '../theme/app_theme.dart';
 class StatsScreen extends StatelessWidget {
   const StatsScreen({super.key});
 
-  static const _days = ['س', 'ح', 'ن', 'ث', 'ر', 'خ', 'ج'];
-
   @override
   Widget build(BuildContext context) {
-    final game = context.watch<GameState>();
-    final values = game.lastSevenDaysMinutes;
-    final maxValue = values.fold<int>(1, (a, b) => a > b ? a : b);
-
+    final state = context.watch<GameState>();
+    final minutes = state.lastSevenDaysMinutes;
+    final maxMinutes = minutes.fold<int>(0, (max, value) => value > max ? value : max);
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('رحلة إنجازك', style: TextStyle(fontWeight: FontWeight.w800)),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
-        children: [
-          Row(
-            children: [
-              Expanded(child: _MetricCard(
-                icon: Icons.timer_rounded, color: AppTheme.secondary,
-                value: '${game.totalFocusMinutes}', label: 'دقيقة تركيز إجمالًا')),
-              const SizedBox(width: 11),
-              Expanded(child: _MetricCard(
-                icon: Icons.task_alt_rounded, color: AppTheme.primary,
-                value: '${game.completedTasks}', label: 'مهمة مكتملة')),
-            ],
-          ),
-          const SizedBox(height: 13),
-          Row(
-            children: [
-              Expanded(child: _MetricCard(
-                icon: Icons.bolt_rounded, color: AppTheme.gold,
-                value: '${game.xp}', label: 'نقطة خبرة')),
-              const SizedBox(width: 11),
-              Expanded(child: _MetricCard(
-                icon: Icons.local_fire_department_rounded, color: const Color(0xFFFF866E),
-                value: '${game.streak}', label: 'سلسلة الالتزام')),
-            ],
-          ),
-          const SizedBox(height: 24),
-          const Text('نشاط آخر 7 أيام',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 5),
-          const Text('عدد دقائق التركيز المسجلة يوميًا',
-              style: TextStyle(color: Colors.white54, fontSize: 12)),
-          const SizedBox(height: 18),
-          Container(
-            height: 230,
-            padding: const EdgeInsets.fromLTRB(13, 18, 13, 13),
-            decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(22)),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: List.generate(7, (index) {
-                final value = values[index];
-                final height = 145.0 * value / maxValue;
-                return Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 4),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.end,
-                      children: [
-                        Text('$value', style: const TextStyle(color: Colors.white54, fontSize: 10)),
-                        const SizedBox(height: 7),
-                        AnimatedContainer(
-                          duration: const Duration(milliseconds: 400),
-                          height: value == 0 ? 5.0 : height.clamp(8.0, 145.0).toDouble(),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(9),
-                            gradient: const LinearGradient(
-                              begin: Alignment.topCenter, end: Alignment.bottomCenter,
-                              colors: [AppTheme.secondary, AppTheme.primary],
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        Text(_days[index], style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                      ],
-                    ),
-                  ),
-                );
-              }),
-            ),
-          ),
-          const SizedBox(height: 22),
-          const Text('إنجازات البطل', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-          const SizedBox(height: 12),
-          _AchievementTile(
-            icon: Icons.flag_rounded, title: 'أول خطوة',
-            description: 'أكمل أول مهمة مذاكرة', unlocked: game.completedTasks >= 1),
-          const SizedBox(height: 9),
-          _AchievementTile(
-            icon: Icons.hourglass_bottom_rounded, title: 'محارب التركيز',
-            description: 'اجمع 60 دقيقة من التركيز', unlocked: game.totalFocusMinutes >= 60),
-          const SizedBox(height: 9),
-          _AchievementTile(
-            icon: Icons.workspace_premium_rounded, title: 'جامع الخبرة',
-            description: 'وصل إلى المستوى الخامس', unlocked: game.level >= 5),
-          const SizedBox(height: 9),
-          _AchievementTile(
-            icon: Icons.local_fire_department_rounded, title: 'شعلة الاستمرار',
-            description: 'حافظ على سلسلة 3 أيام', unlocked: game.streak >= 3),
-        ],
-      ),
+      appBar: AppBar(title: const Text('رحلتك وإحصائياتك', style: TextStyle(fontWeight: FontWeight.w900))),
+      body: ListView(padding: const EdgeInsets.fromLTRB(18, 8, 18, 28), children: [
+        Row(children: [
+          Expanded(child: _StatCard(title: 'إجمالي التركيز', value: '${state.totalFocusMinutes} د', icon: Icons.hourglass_bottom_rounded, color: AppTheme.secondary)),
+          const SizedBox(width: 10),
+          Expanded(child: _StatCard(title: 'الجلسات المكتملة', value: '${state.completedSessions}', icon: Icons.task_alt_rounded, color: AppTheme.gold)),
+        ]),
+        const SizedBox(height: 12),
+        Row(children: [
+          Expanded(child: _StatCard(title: 'المستوى الحالي', value: '${state.level}', icon: Icons.shield_rounded, color: AppTheme.primary)),
+          const SizedBox(width: 10),
+          Expanded(child: _StatCard(title: 'سلسلة النشاط', value: '${state.streak} يوم', icon: Icons.local_fire_department_rounded, color: const Color(0xFFFF9C72))),
+        ]),
+        const SizedBox(height: 24),
+        const Text('نشاط آخر 7 أيام', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+        const SizedBox(height: 12),
+        Card(child: Padding(padding: const EdgeInsets.fromLTRB(15, 20, 15, 15), child: SizedBox(height: 155, child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: List.generate(7, (index) {
+          final value = minutes[index];
+          final height = maxMinutes == 0 ? 5.0 : (value / maxMinutes * 105).clamp(5.0, 105.0);
+          final day = DateTime.now().subtract(Duration(days: 6 - index));
+          const labels = ['ح', 'ن', 'ث', 'ر', 'خ', 'ج', 'س'];
+          return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: Column(mainAxisAlignment: MainAxisAlignment.end, children: [
+            Text('$value', style: const TextStyle(color: AppTheme.muted, fontSize: 10)),
+            const SizedBox(height: 5),
+            AnimatedContainer(duration: const Duration(milliseconds: 350), height: height, decoration: BoxDecoration(color: value == 0 ? Colors.white12 : AppTheme.primary, borderRadius: BorderRadius.circular(8))),
+            const SizedBox(height: 8),
+            Text(labels[day.weekday % 7], style: const TextStyle(color: AppTheme.muted, fontSize: 11)),
+          ])));
+        }))))),
+        const SizedBox(height: 22),
+        const Text('سجل جلسات التركيز', style: TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+        const SizedBox(height: 10),
+        if (state.sessions.isEmpty)
+          const Card(child: Padding(padding: EdgeInsets.all(20), child: Text('لا توجد جلسات مسجلة بعد. ابدأ أول جلسة تركيز لتظهر هنا.', style: TextStyle(color: AppTheme.muted))))
+        else
+          ...state.sessions.take(30).map((session) => Card(margin: const EdgeInsets.only(bottom: 8), child: ListTile(
+            leading: const CircleAvatar(backgroundColor: Color(0x332ED6B4), child: Icon(Icons.timer_rounded, color: AppTheme.secondary)),
+            title: Text('${session.durationMinutes} دقيقة • ${session.subject}', style: const TextStyle(fontWeight: FontWeight.bold)),
+            subtitle: Text(_formatDate(session.startedAt), style: const TextStyle(color: AppTheme.muted, fontSize: 11)),
+            trailing: Text('+ ${session.xpAwarded} XP', style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.bold)),
+            onLongPress: () async {
+              final confirmed = await showDialog<bool>(context: context, builder: (dialogContext) => AlertDialog(
+                title: const Text('حذف الجلسة؟'),
+                content: const Text('سيتم خصم المكافآت التي منحتها هذه الجلسة.'),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('إلغاء')),
+                  FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('حذف')),
+                ],
+              ));
+              if (confirmed == true && context.mounted) {
+                await context.read<GameState>().deleteSession(session.id);
+              }
+            },
+          ))),
+        const SizedBox(height: 6),
+        const Text('اضغط مطولًا على جلسة لحذف سجل خاطئ وإرجاع مكافأته.', style: TextStyle(color: AppTheme.muted, fontSize: 11)),
+      ]),
     );
   }
+
+  String _formatDate(DateTime date) => '${date.day}/${date.month}/${date.year} - ${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.icon, required this.color, required this.value, required this.label});
+class _StatCard extends StatelessWidget {
+  const _StatCard({required this.title, required this.value, required this.icon, required this.color});
+  final String title, value;
   final IconData icon;
   final Color color;
-  final String value;
-  final String label;
-
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(19)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 12),
-            Text(value, style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
-            const SizedBox(height: 3),
-            Text(label, style: const TextStyle(color: Colors.white54, fontSize: 10)),
-          ],
-        ),
-      );
-}
-
-class _AchievementTile extends StatelessWidget {
-  const _AchievementTile({
-    required this.icon, required this.title, required this.description, required this.unlocked,
-  });
-  final IconData icon;
-  final String title;
-  final String description;
-  final bool unlocked;
-
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(
-          color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(17),
-          border: Border.all(color: unlocked ? AppTheme.gold.withOpacity(.25) : Colors.transparent),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 43, height: 43,
-              decoration: BoxDecoration(
-                color: (unlocked ? AppTheme.gold : Colors.white24).withOpacity(.14),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(icon, color: unlocked ? AppTheme.gold : Colors.white30),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
-                  const SizedBox(height: 3),
-                  Text(description, style: const TextStyle(color: Colors.white54, fontSize: 11)),
-                ],
-              ),
-            ),
-            Icon(unlocked ? Icons.verified_rounded : Icons.lock_outline_rounded,
-                color: unlocked ? AppTheme.secondary : Colors.white24),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color), const SizedBox(height: 11), Text(value, style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w900)), Text(title, style: const TextStyle(fontSize: 11, color: AppTheme.muted))])));
 }
