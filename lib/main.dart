@@ -1,35 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import 'screens/app_shell.dart';
+import 'app/study_quest_app.dart';
 import 'state/game_state.dart';
-import 'theme/app_theme.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  runApp(
-    ChangeNotifierProvider(
-      create: (_) => GameState()..load(),
-      child: const StudyQuestApp(),
-    ),
-  );
-}
-
-class StudyQuestApp extends StatelessWidget {
-  const StudyQuestApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Study Quest',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.dark,
-      locale: const Locale('ar'),
-      supportedLocales: const [Locale('ar'), Locale('en')],
-      home: const Directionality(
-        textDirection: TextDirection.rtl,
-        child: AppShell(),
-      ),
-    );
-  }
+  final gameState = GameState();
+  await gameState.load();
+  runApp(ChangeNotifierProvider.value(value: gameState, child: const StudyQuestApp()));
 }
