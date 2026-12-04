@@ -6,6 +6,7 @@ import 'tasks_screen.dart';
 import 'focus_screen.dart';
 import 'stats_screen.dart';
 import 'shop_screen.dart';
+import 'settings_screen.dart';
 
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
@@ -23,6 +24,7 @@ class _AppShellState extends State<AppShell> {
     FocusScreen(),
     StatsScreen(),
     ShopScreen(),
+    SettingsScreen(),
   ];
 
   @override
@@ -40,6 +42,7 @@ class _AppShellState extends State<AppShell> {
           NavigationDestination(icon: Icon(Icons.timer_rounded), label: 'التركيز'),
           NavigationDestination(icon: Icon(Icons.insights_rounded), label: 'إحصائيات'),
           NavigationDestination(icon: Icon(Icons.storefront_rounded), label: 'المتجر'),
+          NavigationDestination(icon: Icon(Icons.settings_rounded), label: 'الإعدادات'),
         ],
       ),
     );
