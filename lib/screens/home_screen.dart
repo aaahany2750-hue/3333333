@@ -9,136 +9,307 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<GameState>();
-    final pending = state.tasks.where((task) => !task.isDone).take(3).toList();
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('StudyQuest', style: TextStyle(fontWeight: FontWeight.w900)),
-        actions: [
-          IconButton(
-            tooltip: 'المساعدة',
-            onPressed: () => showAboutDialog(
-              context: context,
-              applicationName: 'StudyQuest',
-              applicationVersion: '1.0.0',
-              children: const [
-                Text('حوّل المذاكرة إلى مغامرة. أنشئ مهامك، أكمل جلسات التركيز، واجمع الخبرة والمكافآت.'),
-                SizedBox(height: 8),
-                Text('بياناتك محفوظة محليًا على جهازك.'),
+    final game = context.watch<GameState>();
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+      children: [
+        Row(
+          children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppTheme.primary.withOpacity(.16),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              child: const Icon(Icons.auto_awesome_rounded,
+                  color: AppTheme.primary, size: 27),
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('أهلاً أيها البطل 👋',
+                      style: TextStyle(color: Colors.white70, fontSize: 13)),
+                  SizedBox(height: 3),
+                  Text('مستعد لمغامرة اليوم؟',
+                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                ],
+              ),
+            ),
+            _CoinPill(coins: game.coins),
+          ],
+        ),
+        const SizedBox(height: 22),
+        _HeroCard(game: game),
+        const SizedBox(height: 16),
+        Row(
+          children: [
+            Expanded(
+              child: _MiniStat(
+                icon: Icons.local_fire_department_rounded,
+                color: AppTheme.gold,
+                value: '${game.streak}',
+                label: 'أيام متتالية',
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _MiniStat(
+                icon: Icons.schedule_rounded,
+                color: AppTheme.secondary,
+                value: '${game.todayMinutes} د',
+                label: 'تركيز اليوم',
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 24),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('مهامك الحالية',
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+            Text('${game.completedTasks}/${game.totalTasks}',
+                style: const TextStyle(color: Colors.white54)),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (game.tasks.isEmpty)
+          const _EmptyTasks()
+        else
+          ...game.tasks.take(3).map((task) => Padding(
+                padding: const EdgeInsets.only(bottom: 9),
+                child: Container(
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surface,
+                    borderRadius: BorderRadius.circular(17),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(
+                        task.isDone
+                            ? Icons.check_circle_rounded
+                            : Icons.radio_button_unchecked_rounded,
+                        color: task.isDone ? AppTheme.secondary : AppTheme.primary,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(task.title,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  decoration: task.isDone ? TextDecoration.lineThrough : null,
+                                  color: task.isDone ? Colors.white54 : Colors.white,
+                                )),
+                            const SizedBox(height: 3),
+                            Text('${task.subject} • ${task.minutes} دقيقة',
+                                style: const TextStyle(color: Colors.white54, fontSize: 12)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              )),
+        const SizedBox(height: 14),
+        Container(
+          padding: const EdgeInsets.all(17),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppTheme.primary.withOpacity(.23),
+                AppTheme.secondary.withOpacity(.10),
               ],
             ),
-            icon: const Icon(Icons.help_outline_rounded),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppTheme.primary.withOpacity(.18)),
+          ),
+          child: const Row(
+            children: [
+              Icon(Icons.lightbulb_rounded, color: AppTheme.gold, size: 27),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'نصيحة البطل: ابدأ بمهمة صغيرة، فالاستمرارية أقوى من الحماس المؤقت.',
+                  style: TextStyle(height: 1.5, color: Colors.white70),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _HeroCard extends StatelessWidget {
+  const _HeroCard({required this.game});
+  final GameState game;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(26),
+        gradient: const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFF6654C8), Color(0xFF302A67), Color(0xFF1C2945)],
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: AppTheme.primary.withOpacity(.14),
+            blurRadius: 24,
+            offset: const Offset(0, 12),
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 6, 18, 28),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _PlayerCard(
-            level: state.level,
-            xp: state.xp,
-            xpInLevel: state.xpInLevel,
-            xpPerLevel: state.xpPerLevel,
-            progress: state.levelProgress,
-            coins: state.coins,
-            streak: state.streak,
-          ),
-          const SizedBox(height: 18),
-          Row(children: [
-            Expanded(child: _MetricCard(icon: Icons.timer_rounded, title: 'اليوم', value: '${state.todayMinutes} د', color: AppTheme.secondary)),
-            const SizedBox(width: 10),
-            Expanded(child: _MetricCard(icon: Icons.check_circle_rounded, title: 'المهام المكتملة', value: '${state.completedTasks}/${state.totalTasks}', color: AppTheme.gold)),
-          ]),
-          const SizedBox(height: 24),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            const Text('مهامك القادمة', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
-            Text('${state.tasks.where((task) => !task.isDone).length} متبقية', style: const TextStyle(color: AppTheme.muted, fontSize: 12)),
-          ]),
-          const SizedBox(height: 12),
-          if (pending.isEmpty)
-            const _EmptyState()
-          else
-            ...pending.map((task) => Card(
-              margin: const EdgeInsets.only(bottom: 9),
-              child: ListTile(
-                leading: const CircleAvatar(backgroundColor: Color(0x332ED6B4), child: Icon(Icons.menu_book_rounded, color: AppTheme.secondary)),
-                title: Text(task.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.bold)),
-                subtitle: Text('${task.subject} • ${task.minutes} دقيقة', style: const TextStyle(color: AppTheme.muted)),
-                trailing: const Icon(Icons.chevron_left_rounded),
+          Row(
+            children: [
+              Container(
+                width: 63,
+                height: 63,
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(.13),
+                  borderRadius: BorderRadius.circular(21),
+                ),
+                child: const Center(child: Text('🧙', style: TextStyle(fontSize: 37))),
               ),
-            )),
-          const SizedBox(height: 18),
-          Card(child: Padding(padding: const EdgeInsets.all(18), child: Row(children: [
-            Container(width: 48, height: 48, decoration: BoxDecoration(color: AppTheme.primary.withValues(alpha: .16), borderRadius: BorderRadius.circular(15)), child: const Icon(Icons.auto_awesome_rounded, color: AppTheme.primary)),
-            const SizedBox(width: 13),
-            const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('مهمتك اليوم', style: TextStyle(fontWeight: FontWeight.w900)),
-              SizedBox(height: 4),
-              Text('كل جلسة صغيرة تقرّبك من هدفك الكبير.', style: TextStyle(color: AppTheme.muted, fontSize: 12)),
-            ])),
-          ]))),
+              const SizedBox(width: 13),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('مستكشف المعرفة',
+                        style: TextStyle(color: Colors.white70, fontSize: 12)),
+                    Text('المستوى ${game.level}',
+                        style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900)),
+                  ],
+                ),
+              ),
+              const Icon(Icons.military_tech_rounded, color: AppTheme.gold, size: 30),
+            ],
+          ),
+          const SizedBox(height: 23),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text('نقاط الخبرة XP', style: TextStyle(color: Colors.white70, fontSize: 12)),
+              Text('${game.xpInLevel} / 250',
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ],
+          ),
+          const SizedBox(height: 9),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: LinearProgressIndicator(
+              value: game.levelProgress,
+              minHeight: 10,
+              backgroundColor: Colors.black.withOpacity(.22),
+              color: AppTheme.gold,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text('إجمالي الخبرة: ${game.xp} XP',
+              style: const TextStyle(color: Colors.white60, fontSize: 11)),
         ],
       ),
     );
   }
 }
 
-class _PlayerCard extends StatelessWidget {
-  const _PlayerCard({required this.level, required this.xp, required this.xpInLevel, required this.xpPerLevel, required this.progress, required this.coins, required this.streak});
-  final int level, xp, xpInLevel, xpPerLevel, coins, streak;
-  final double progress;
+class _CoinPill extends StatelessWidget {
+  const _CoinPill({required this.coins});
+  final int coins;
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(20),
-    decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(25),
-      gradient: const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF423A80), Color(0xFF202A45), Color(0xFF192238)]),
-      border: Border.all(color: Colors.white.withValues(alpha: .08)),
-    ),
-    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Row(children: [
-        Container(width: 54, height: 54, decoration: BoxDecoration(color: Colors.white.withValues(alpha: .12), borderRadius: BorderRadius.circular(18)), child: const Icon(Icons.shield_moon_rounded, size: 30, color: AppTheme.gold)),
-        const SizedBox(width: 13),
-        Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Text('المستكشف', style: TextStyle(color: Colors.white70, fontSize: 12)),
-          Text('المستوى $level', style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900)),
-        ])),
-        Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-          const Icon(Icons.local_fire_department_rounded, color: AppTheme.gold),
-          Text('$streak يوم', style: const TextStyle(fontWeight: FontWeight.bold)),
-        ]),
-      ]),
-      const SizedBox(height: 20),
-      Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        const Text('نقاط الخبرة', style: TextStyle(color: Colors.white70, fontSize: 12)),
-        Text('$xpInLevel / $xpPerLevel XP', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-      ]),
-      const SizedBox(height: 8),
-      ClipRRect(borderRadius: BorderRadius.circular(20), child: LinearProgressIndicator(value: progress, minHeight: 9, backgroundColor: Colors.white.withValues(alpha: .13), color: AppTheme.secondary)),
-      const SizedBox(height: 13),
-      Row(children: [
-        const Icon(Icons.bolt_rounded, size: 17, color: AppTheme.gold),
-        const SizedBox(width: 4),
-        Text('$xp XP إجمالي', style: const TextStyle(color: Colors.white70, fontSize: 12)),
-        const Spacer(),
-        const Icon(Icons.monetization_on_rounded, color: AppTheme.gold, size: 18),
-        const SizedBox(width: 4),
-        Text('$coins', style: const TextStyle(fontWeight: FontWeight.w900)),
-      ]),
-    ]),
-  );
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+        decoration: BoxDecoration(
+          color: AppTheme.gold.withOpacity(.12),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(color: AppTheme.gold.withOpacity(.2)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.monetization_on_rounded, color: AppTheme.gold, size: 18),
+            const SizedBox(width: 5),
+            Text('$coins',
+                style: const TextStyle(color: AppTheme.gold, fontWeight: FontWeight.bold)),
+          ],
+        ),
+      );
 }
 
-class _MetricCard extends StatelessWidget {
-  const _MetricCard({required this.icon, required this.title, required this.value, required this.color});
-  final IconData icon; final String title, value; final Color color;
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({
+    required this.icon,
+    required this.color,
+    required this.value,
+    required this.label,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String value;
+  final String label;
+
   @override
-  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(15), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Icon(icon, color: color), const SizedBox(height: 12), Text(value, style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 21)), Text(title, style: const TextStyle(color: AppTheme.muted, fontSize: 11))])));
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(19),
+        ),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 25),
+            const SizedBox(width: 9),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900)),
+                  Text(label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontSize: 10, color: Colors.white54)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
 }
 
-class _EmptyState extends StatelessWidget {
-  const _EmptyState();
+class _EmptyTasks extends StatelessWidget {
+  const _EmptyTasks();
+
   @override
-  Widget build(BuildContext context) => Card(child: Padding(padding: const EdgeInsets.all(25), child: Column(children: [Icon(Icons.event_available_rounded, size: 38, color: AppTheme.secondary.withValues(alpha: .8)), const SizedBox(height: 10), const Text('لا توجد مهام معلقة', style: TextStyle(fontWeight: FontWeight.bold)), const SizedBox(height: 4), const Text('أضف مهمة جديدة وابدأ مغامرتك.', style: TextStyle(color: AppTheme.muted, fontSize: 12))])));
+  Widget build(BuildContext context) => Container(
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(color: AppTheme.surface, borderRadius: BorderRadius.circular(18)),
+        child: const Column(
+          children: [
+            Icon(Icons.auto_stories_rounded, size: 36, color: AppTheme.primary),
+            SizedBox(height: 8),
+            Text('عالمك ينتظر أول مهمة!', style: TextStyle(fontWeight: FontWeight.bold)),
+            SizedBox(height: 4),
+            Text('أضف مهمة من صفحة المهام وابدأ جمع الخبرة.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white54, fontSize: 12)),
+          ],
+        ),
+      );
 }
